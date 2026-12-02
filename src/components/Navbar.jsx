@@ -8,7 +8,10 @@ function Navbar({ cart, setCurrentPage }) {
 
             <ul className='nav-links'>
                 <li>
-  <a href="#" onClick={() => setCurrentPage('home')}>
+  <a href="/" onClick={(e) => {
+    e.preventDefault()
+    setCurrentPage('home')
+  }}>
     Home
   </a>
 </li>
@@ -24,6 +27,17 @@ function Navbar({ cart, setCurrentPage }) {
                 <li><a href='/login'>Login</a></li>
                 <li><a href='/signup'>Sign Up</a></li>
                 <li><a href='/farming-resources'>Farming Resources</a></li>
+                <li>
+  <a
+    href="#dashboard"
+    onClick={(e) => {
+      e.preventDefault()
+      setCurrentPage('dashboard')
+    }}
+  >
+    Farmer Dashboard
+  </a>
+</li>
             </ul>
         </nav>
     )

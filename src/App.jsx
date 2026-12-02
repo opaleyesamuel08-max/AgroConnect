@@ -1,45 +1,91 @@
-import Navbar from './components/Navbar.jsx'
-import Hero from './components/Hero.jsx'
-import Categories from './components/Categories.jsx' 
-import Products from './components/Products.jsx' 
-import Cart from './components/Cart.jsx'
-import './App.css'
+
 import { useState, useEffect } from 'react'
 
+import Navbar from './components/Navbar.jsx'
+import Hero from './components/Hero.jsx'
+import Categories from './components/Categories.jsx'
+import Products from './components/Products.jsx'
+import Cart from './components/Cart.jsx'
+import FarmerDashboard from './components/FarmerDashboard.jsx'
 
+import { initialProducts } from './data/products.js'
 
+import './App.css'
 
-  
 function App() {
- const [cart, setCart] = useState(() => {
-  const savedCart = localStorage.getItem('agroconnect-cart')
+  const [currentPage, setCurrentPage] = useState('home')
 
-  return savedCart ? JSON.parse(savedCart) : []
-})
-const [currentPage, setCurrentPage] = useState('home')
+  const [products, setProducts] = useState(() => {
+    try {
+      const savedProducts = localStorage.getItem('agroconnect-products')
 
-useEffect(() => {
-  localStorage.setItem('agroconnect-cart', JSON.stringify(cart))
-}, [cart])
+      return savedProducts
+        ? JSON.parse(savedProducts)
+        : initialProducts
+    } catch {
+      return initialProducts
+    }
+  })
+
+  const [cart, setCart] = useState(() => {
+    try {
+      const savedCart = localStorage.getItem('agroconnect-cart')
+
+      return savedCart ? JSON.parse(savedCart) : []
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    localStorage.setItem(
+      'agroconnect-products',
+      JSON.stringify(products)
+    )
+  }, [products])
+
+  useEffect(() => {
+    localStorage.setItem(
+      'agroconnect-cart',
+      JSON.stringify(cart)
+    )
+  }, [cart])
 
   return (
-  <>
-    <Navbar cart={cart} setCurrentPage={setCurrentPage} />
+    <>
+      <Navbar
+        cart={cart}
+        setCurrentPage={setCurrentPage}
+      />
 
-    {currentPage === 'home' ? (
-      <>
-        <Hero />
-        <Categories />
-        <Products cart={cart} setCart={setCart} />
-      </>
-    ) : (
-      <Cart cart={cart} setCart={setCart} />
-    )}
-  </>
-)
+      {currentPage === 'home' && (
+        <>
+          <Hero />
+          <Categories />
 
-  
-    
-  }
+          <Products
+            products={products}
+            cart={cart}
+            setCart={setCart}
+          />
+        </>
+      )}
+
+      {currentPage === 'cart' && (
+        <Cart
+          cart={cart}
+          setCart={setCart}
+        />
+      )}
+
+      {currentPage === 'dashboard' && (
+        <FarmerDashboard
+          products={products}
+          setProducts={setProducts}
+        />
+      )}
+    </>
+  )
+}
 
 export default App
