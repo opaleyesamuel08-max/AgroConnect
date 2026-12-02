@@ -1,0 +1,33 @@
+function Navbar({ cart, setCurrentPage }) {
+    return (
+        <nav className='navbar'>
+            <h2 className= 'logo'>AgroConnect</h2>
+            
+  
+
+
+            <ul className='nav-links'>
+                <li>
+  <a href="#" onClick={() => setCurrentPage('home')}>
+    Home
+  </a>
+</li>
+<li className="cart-nav-item">
+  <a href="#" onClick={() => setCurrentPage('cart')}>
+    <span className="cart-icon">🛒</span>
+    Cart
+    <span className="cart-count">{cart.length}</span>
+  </a>
+</li>
+                <li><a href='/about'>About Us</a></li>
+                <li><a href='/marketplace'>Market Place</a></li>
+                <li><a href='/login'>Login</a></li>
+                <li><a href='/signup'>Sign Up</a></li>
+                <li><a href='/farming-resources'>Farming Resources</a></li>
+            </ul>
+        </nav>
+    )
+}
+
+export default Navbar
+
