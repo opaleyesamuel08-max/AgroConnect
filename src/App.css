@@ -1113,3 +1113,257 @@ background-position: center;
     width: 100%;
   }
 }
+
+
+/* ==================================
+   NAVIGATION UPGRADE
+================================== */
+
+.main-navbar {
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.main-navbar ul {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.main-navbar a.active {
+  color: #1b5e20;
+  font-weight: bold;
+  border-bottom: 2px solid #388e3c;
+}
+
+.logout-button {
+  background: #e8f5e9;
+  color: #1b5e20;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+
+/* ==================================
+   LOGIN AND REGISTRATION
+================================== */
+
+.auth-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1100px;
+  margin: 55px auto;
+  width: 92%;
+  min-height: 580px;
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+
+.auth-banner {
+  background:
+    linear-gradient(
+      rgba(15, 53, 28, 0.90),
+      rgba(15, 53, 28, 0.85)
+    ),
+    url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80');
+
+  background-size: cover;
+  background-position: center;
+  padding: 55px 40px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-banner > span {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #b7ddb2;
+  font-weight: bold;
+}
+
+.auth-banner h1 {
+  font-size: 42px;
+  line-height: 1.2;
+  margin: 25px 0;
+}
+
+.auth-banner > p {
+  line-height: 1.8;
+  color: #d5e8d5;
+  font-size: 16px;
+}
+
+.auth-benefits {
+  margin-top: 30px;
+}
+
+.auth-benefits p {
+  margin-bottom: 16px;
+  color: #e8f5e9;
+  font-size: 14px;
+}
+
+.auth-form-container {
+  padding: 50px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-form-container h2 {
+  font-size: 29px;
+  color: #173e28;
+  margin-bottom: 12px;
+}
+
+.auth-description {
+  color: #777;
+  line-height: 1.5;
+  margin-bottom: 30px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.auth-form input,
+.auth-form select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dce4da;
+  border-radius: 8px;
+  font-size: 15px;
+  background: #fcfdfc;
+}
+
+.auth-form input:focus,
+.auth-form select:focus {
+  outline: none;
+  border-color: #388e3c;
+  box-shadow: 0 0 0 3px #e8f5e9;
+}
+
+.auth-submit {
+  width: 100%;
+  padding: 15px;
+  background: #1b5e20;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.3s;
+}
+
+.auth-submit:hover {
+  background: #2e7d32;
+}
+
+.auth-switch {
+  margin-top: 25px;
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+}
+
+.auth-switch a {
+  color: #1b5e20;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.auth-error {
+  background: #ffebee;
+  color: #b71c1c;
+  padding: 14px;
+  border-radius: 7px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.auth-demo-note {
+  margin-top: 25px;
+  color: #888;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+
+/* ==================================
+   GENERAL CONTENT PAGES
+================================== */
+
+.content-page {
+  max-width: 900px;
+  margin: 50px auto;
+  width: 90%;
+  padding: 40px;
+  background: white;
+  border-radius: 14px;
+  min-height: 350px;
+}
+
+.content-page h1 {
+  color: #1b5e20;
+  margin-bottom: 20px;
+}
+
+.content-page p {
+  color: #666;
+  line-height: 1.8;
+  margin-bottom: 15px;
+}
+
+.primary-link {
+  display: inline-block;
+  background: #1b5e20;
+  color: white;
+  text-decoration: none;
+  padding: 13px 22px;
+  border-radius: 7px;
+  margin-top: 15px;
+}
+
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 800px) {
+
+  .auth-page {
+    grid-template-columns: 1fr;
+    margin: 25px auto;
+  }
+
+  .auth-banner {
+    padding: 35px 25px;
+  }
+
+  .auth-banner h1 {
+    font-size: 30px;
+  }
+
+  .auth-benefits {
+    display: none;
+  }
+
+  .auth-form-container {
+    padding: 35px 25px;
+  }
+
+  .content-page {
+    padding: 25px;
+  }
+
+}
+
