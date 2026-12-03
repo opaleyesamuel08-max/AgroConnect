@@ -12,6 +12,7 @@ import AccountForm from './components/AccountForm.jsx'
 
 import { initialProducts } from './data/products.js'
 import './App.css'
+import './responsive.css'
 
 function readStorage(key, fallback) {
   try {
