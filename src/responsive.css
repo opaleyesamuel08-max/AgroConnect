@@ -565,3 +565,172 @@ textarea {
   }
 
 }
+
+
+/* MOBILE LAYOUT CORRECTION */
+
+@media (max-width: 768px) {
+
+  /* Navigation */
+
+  nav.main-navbar {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .main-navbar .nav-links {
+    display: none;
+  }
+
+  .main-navbar .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background: white;
+    padding: 15px;
+  }
+
+  .main-navbar .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-navbar .navbar-brand h2 {
+    font-size: 16px;
+  }
+
+  .main-navbar .cart-text {
+    display: none;
+  }
+
+  /* Full-width sections */
+
+  .hero,
+  .categories,
+  .products,
+  .cart,
+  .farmer-dashboard {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  /* Hero */
+
+  .hero {
+    min-height: 380px;
+    padding: 30px 20px;
+    background-position: center;
+    background-size: cover;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .hero-content h1 {
+    font-size: 34px;
+    line-height: 1.2;
+  }
+
+  .hero-content p {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .hero-content button {
+    width: 100%;
+  }
+
+  /* Categories */
+
+  .categories {
+    padding: 35px 15px;
+  }
+
+  .category-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 12px;
+  }
+
+  .category-card {
+    width: 100%;
+    min-width: 0;
+    padding: 18px 12px;
+  }
+
+  /* Marketplace */
+
+  .products {
+    padding: 35px 15px;
+  }
+
+  .marketplace-controls {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .marketplace-controls input,
+  .marketplace-controls select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex: none;
+    font-size: 16px;
+    padding: 14px;
+  }
+
+  .product-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 20px;
+  }
+
+  .product-card {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .product-image {
+    width: 100%;
+  }
+
+  .product-image img {
+    width: 100%;
+    object-fit: cover;
+  }
+
+}
+
+@media (max-width: 360px) {
+
+  .hero-content h1 {
+    font-size: 28px;
+  }
+
+  .main-navbar .navbar-brand h2 {
+    font-size: 14px;
+  }
+
+}
+
