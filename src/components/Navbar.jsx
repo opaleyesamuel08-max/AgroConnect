@@ -23,7 +23,17 @@ function Navbar({ cart, setCurrentPage }) {
   </a>
 </li>
                 <li><a href='/about'>About Us</a></li>
-                <li><a href='/marketplace'>Market Place</a></li>
+                <li>
+  <a
+    href="/marketplace"
+    onClick={(e) => {
+      e.preventDefault()
+      setCurrentPage('marketplace')
+    }}
+  >
+    Marketplace
+  </a>
+</li>
                 <li><a href='/login'>Login</a></li>
                 <li><a href='/signup'>Sign Up</a></li>
                 <li><a href='/farming-resources'>Farming Resources</a></li>

@@ -52,6 +52,8 @@ function App() {
   }, [cart])
 
   return (
+
+    
     <>
       <Navbar
         cart={cart}
@@ -70,6 +72,14 @@ function App() {
           />
         </>
       )}
+
+      {currentPage === 'marketplace' && (
+  <Products
+    products={products}
+    cart={cart}
+    setCart={setCart}
+  />
+)}
 
       {currentPage === 'cart' && (
         <Cart
