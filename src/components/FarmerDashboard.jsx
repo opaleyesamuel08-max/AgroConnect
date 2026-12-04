@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useNotification } from './notificationContext.js'
 import FarmerAnalytics from './FarmerAnalytics.jsx'
 import FarmerOrders from './FarmerOrders.jsx'
 
@@ -16,7 +17,7 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
   const [formData, setFormData] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)
   const [showForm, setShowForm] = useState(false)
-  const [message, setMessage] = useState('')
+  const notify = useNotification()
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -44,7 +45,7 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
         )
       )
 
-      setMessage('Product updated successfully!')
+      notify('Product updated successfully.')
     } else {
       const newProduct = {
         ...productData,
@@ -56,7 +57,7 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
         newProduct
       ])
 
-      setMessage('Product added successfully!')
+      notify('Product added successfully.')
     }
 
     setFormData(emptyForm)
@@ -76,7 +77,6 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
 
     setEditingId(product.id)
     setShowForm(true)
-    setMessage('')
   }
 
   function deleteProduct(productId) {
@@ -92,14 +92,13 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
       )
     )
 
-    setMessage('Product deleted successfully!')
+    notify('Product deleted successfully.')
   }
 
   function openAddForm() {
     setFormData(emptyForm)
     setEditingId(null)
     setShowForm(true)
-    setMessage('')
   }
 
   function cancelForm() {
@@ -167,15 +166,6 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
         </div>
       </div>
 
-      {message && (
-        <div className="dashboard-message" role="status">
-          <span>{message}</span>
-
-          <button onClick={() => setMessage('')}>
-            ×
-          </button>
-        </div>
-      )}
 
       {showForm && (
         <div className="product-form-container">

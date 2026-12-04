@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Routes, Route, Navigate, Link } from 'react-router'
 
 import Navbar from './components/Navbar.jsx'
@@ -20,6 +20,12 @@ import StockManager from './components/StockManager.jsx'
 import { initialProducts } from './data/products.js'
 import './App.css'
 import './responsive.css'
+import './components/CustomerFeatures.css'
+import CustomerAccount from './components/CustomerAccount.jsx'
+import RecentlyViewed from './components/RecentlyViewed.jsx'
+import FarmingResources, { FarmingArticle } from './components/FarmingResources.jsx'
+import { About, Contact, FAQ } from './components/HelpPages.jsx'
+import { useNotification } from './components/notificationContext.js'
 
 function readStorage(key, fallback) {
   try {
@@ -31,6 +37,11 @@ function readStorage(key, fallback) {
 }
 
 function App() {
+  const notify = useNotification()
+  const [recentIds, setRecentIds] = useState(() => {
+    const saved = readStorage('agroconnect-recently-viewed', [])
+    return Array.isArray(saved) ? [...new Set(saved.map(String))].slice(0, 6) : []
+  })
 
   const [products, setProducts] = useState(() =>
     readStorage('agroconnect-products', initialProducts)
@@ -44,19 +55,43 @@ function App() {
   readStorage('agroconnect-wishlist', [])
 )
 
-const [orders, setOrders] = useState(() =>
-  readStorage('agroconnect-orders', [])
-)
-
-const [inventory, setInventory] = useState(() =>
-  readStorage('agroconnect-inventory', {})
-)
+  const [orderState, setOrderState] = useState(() => ({
+    orders: readStorage('agroconnect-orders', []),
+    inventory: readStorage('agroconnect-inventory', {})
+  }))
+  const { orders, inventory } = orderState
 
   const [account, setAccount] = useState(() =>
     readStorage('agroconnect-account', null)
   )
 
   const user = account?.signedIn ? account : null
+  const userOrders = user ? orders.filter((order) => order.userId === user.id) : []
+  const recentProducts = recentIds
+    .map((id) => products.find((product) => String(product.id) === id))
+    .filter(Boolean)
+
+  const recordProductView = useCallback((productId) => {
+    const id = String(productId)
+    setRecentIds((previous) =>
+      previous[0] === id ? previous : [id, ...previous.filter((item) => item !== id)].slice(0, 6)
+    )
+  }, [])
+
+  const clearHistory = () => setRecentIds([])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('agroconnect-recently-viewed', JSON.stringify(recentIds))
+    } catch {
+      // Keep the current session usable when browser storage is unavailable.
+    }
+  }, [recentIds])
+
+  function saveProfile(profile) {
+    setAccount((previous) => ({ ...previous, ...profile }))
+    notify('Profile updated.')
+  }
 
   useEffect(() => {
     localStorage.setItem(
@@ -112,6 +147,8 @@ useEffect(() => {
 function toggleWishlist(productId) {
   const id = String(productId)
 
+  notify(wishlist.includes(id) ? 'Product removed from your wishlist.' : 'Product saved to your wishlist.')
+
   setWishlist((previousWishlist) => {
     if (previousWishlist.includes(id)) {
       return previousWishlist.filter(
@@ -151,10 +188,11 @@ function updateStock(productId, quantity) {
     return
   }
 
-  setInventory((previous) => ({
+  setOrderState((previous) => ({
     ...previous,
-    [productId]: quantity
+    inventory: { ...previous.inventory, [productId]: quantity }
   }))
+  notify('Stock updated.')
 }
 
 
@@ -205,6 +243,7 @@ function addToCart(product, quantity = 1) {
     ]
   })
 
+  notify(`${quantity} x ${product.name} added to your cart.`)
   return true
 }
 
@@ -217,13 +256,12 @@ function placeOrder(deliveryInformation) {
   }
 
   const insufficientStock = cart.some(
-  (product) =>
-    (product.quantity || 1) > getStock(product.id)
-)
+    (product) => (product.quantity || 1) > getStock(product.id)
+  )
 
-if (insufficientStock) {
-  return null
-}
+  if (insufficientStock) {
+    return null
+  }
 
   const orderId = crypto.randomUUID()
 
@@ -259,32 +297,27 @@ if (insufficientStock) {
 
     total: totalAmount,
 
-    status: 'Confirmed (Demo)'
+    status: 'Confirmed (Demo)',
+    stockDeducted: true
   }
 
-  setOrders((previousOrders) => [
-    newOrder,
-    ...previousOrders
-  ])
+  setOrderState((previous) => {
+    const updatedInventory = { ...previous.inventory }
 
- setInventory((previous) => {
+    for (const item of orderItems) {
+      updatedInventory[item.id] =
+        (updatedInventory[item.id] ?? 20) - item.quantity
+    }
 
-  const updated = { ...previous }
-
-  orderItems.forEach((product) => {
-
-    updated[product.id] =
-      (updated[product.id] ?? 20) -
-      product.quantity
-
+    return {
+      orders: [newOrder, ...previous.orders],
+      inventory: updatedInventory
+    }
   })
 
-  return updated
-})
-
-setCart([])
-
-return orderId
+  setCart([])
+  notify('Demo order placed successfully.')
+  return orderId
 }
 
 
@@ -310,49 +343,41 @@ function updateOrderStatus(orderId, newStatus) {
     'Cancelled (Demo)': []
   }
 
-  const selectedOrder = orders.find(
-    (order) => order.id === orderId
-  )
-
-  if (
-    !selectedOrder ||
-    !allowedTransitions[selectedOrder.status]
-      ?.includes(newStatus)
-  ) {
+  const selectedOrder = orders.find((order) => order.id === orderId)
+  if (!selectedOrder || !allowedTransitions[selectedOrder.status]?.includes(newStatus)) {
     return
   }
 
-  setOrders((previousOrders) =>
-    previousOrders.map((order) =>
-      order.id === orderId
-        ? { ...order, status: newStatus }
-        : order
-    )
-  )
+  setOrderState((previous) => {
+    const order = previous.orders.find((item) => item.id === orderId)
 
-  if (newStatus === 'Cancelled (Demo)') {
+    if (!order || !allowedTransitions[order.status]?.includes(newStatus)) {
+      return previous
+    }
 
-    setInventory((previous) => {
+    // Older orders have no record of whether checkout deducted stock.
+    const restoreStock =
+      newStatus === 'Cancelled (Demo)' && order.stockDeducted === true
+    const updatedInventory = restoreStock
+      ? { ...previous.inventory }
+      : previous.inventory
 
-      const updated = { ...previous }
+    if (restoreStock) {
+      for (const item of order.items) {
+        updatedInventory[item.id] =
+          (updatedInventory[item.id] ?? 20) + item.quantity
+      }
+    }
 
-      selectedOrder.items.forEach((product) => {
-
-        updated[product.id] =
-          (updated[product.id] ?? 20) +
-          product.quantity
-
-      })
-
-      return updated
-    })
-  }
+    return {
+      orders: previous.orders.map((item) =>
+        item.id === orderId ? { ...item, status: newStatus } : item
+      ),
+      inventory: updatedInventory
+    }
+  })
+  notify(`Order status updated to ${newStatus}.`)
 }
-
-    
-
-
-
 
   return (
     <>
@@ -372,6 +397,11 @@ function updateOrderStatus(orderId, newStatus) {
             <>
               <Hero />
               <Categories />
+              {recentProducts.length > 0 && (
+                <div className="products">
+                  <RecentlyViewed products={recentProducts} clearHistory={clearHistory} />
+                </div>
+              )}
 
              <Products
                 products={products}
@@ -411,9 +441,12 @@ function updateOrderStatus(orderId, newStatus) {
       getStock={getStock}
       wishlist={wishlist}
       toggleWishlist={toggleWishlist}
+      user={user}
+      recordProductView={recordProductView}
     />
   }
 />
+
 
 {/* WISHLIST PAGE */}
 
@@ -457,6 +490,7 @@ function updateOrderStatus(orderId, newStatus) {
       cart={cart}
       user={user}
       placeOrder={placeOrder}
+      getStock={getStock}
     />
   }
 />
@@ -467,11 +501,7 @@ function updateOrderStatus(orderId, newStatus) {
   path="/orders"
   element={
     user ? (
-      <Orders
-        orders={orders.filter(
-          (order) => order.userId === user.id
-        )}
-      />
+      <Orders orders={userOrders} />
     ) : (
       <Navigate to="/login" replace />
     )
@@ -551,97 +581,26 @@ function updateOrderStatus(orderId, newStatus) {
         
 <Route
   path="/account"
-  element={
-    user ? (
-      <section className="content-page">
-
-        <h1>Welcome, {user.name}!</h1>
-
-        <p>Email: {user.email}</p>
-
-        <p>Account type: {user.role}</p>
-
-        <div className="account-quick-actions">
-
-          <Link
-            className="primary-link"
-            to="/orders"
-          >
-            📦 My Orders
-          </Link>
-
-          <Link
-            className="primary-link"
-            to="/wishlist"
-          >
-            ♡ My Wishlist
-          </Link>
-
-          <Link
-            className="primary-link"
-            to="/cart"
-          >
-            🛒 My Cart
-          </Link>
-
-          <Link
-            className="primary-link"
-            to={
-              user.role === 'farmer'
-                ? '/dashboard'
-                : '/marketplace'
-            }
-          >
-            {user.role === 'farmer'
-              ? 'Manage Products'
-              : 'Start Shopping'}
-          </Link>
-
-        </div>
-
-      </section>
-    ) : (
-      <Navigate to="/login" replace />
-    )
-  }
+  element={user ? (
+    <CustomerAccount
+      key={user.id}
+      user={user}
+      orders={userOrders}
+      savedCount={products.filter((product) => wishlist.includes(String(product.id))).length}
+      cartCount={cart.reduce((total, item) => total + (item.quantity || 1), 0)}
+      recentProducts={recentProducts}
+      clearHistory={clearHistory}
+      saveProfile={saveProfile}
+      logout={logout}
+    />
+  ) : <Navigate to="/login" replace />}
 />
 
-
-        {/* ABOUT US */}
-
-        <Route
-          path="/about"
-          element={
-            <section className="content-page">
-              <h1>About AgroConnect</h1>
-              <p>
-                AgroConnect is an agricultural marketplace
-                designed to connect farmers and customers
-                across Nigeria.
-              </p>
-              <p>
-                Our goal is to make agricultural produce
-                easier to discover, buy and sell.
-              </p>
-            </section>
-          }
-        />
-
-        {/* FARMING RESOURCES */}
-
-        <Route
-          path="/farming-resources"
-          element={
-            <section className="content-page">
-              <h1>Farming Resources</h1>
-              <p>
-                Explore agricultural knowledge, farming
-                techniques and business resources.
-              </p>
-              <p>Our resource library is under development.</p>
-            </section>
-          }
-        />
+<Route path="/about" element={<About />} />
+<Route path="/farming-resources" element={<FarmingResources />} />
+<Route path="/farming-resources/:slug" element={<FarmingArticle />} />
+<Route path="/contact" element={<Contact />} />
+<Route path="/faq" element={<FAQ />} />
 
         {/* PAGE NOT FOUND */}
 
@@ -650,16 +609,23 @@ function updateOrderStatus(orderId, newStatus) {
           element={
             <section className="content-page">
               <h1>404 - Page Not Found</h1>
-              <p>The page you requested does not exist.</p>
+              <p>This page may have moved. Browse the marketplace or head back to the homepage.</p>
 
               <Link className="primary-link" to="/">
                 Return Home
               </Link>
+              <Link className="primary-link" to="/marketplace">Explore Marketplace</Link>
             </section>
           }
         />
 
       </Routes>
+      <footer>
+        <nav className="site-help" aria-label="Help">
+          <Link to="/faq">FAQ</Link>
+          <Link to="/contact">Contact Us</Link>
+        </nav>
+      </footer>
     </>
   )
 }

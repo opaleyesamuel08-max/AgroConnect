@@ -1,7 +1,9 @@
 
 import { Link } from 'react-router'
+import { useNotification } from './notificationContext.js'
 
 function Cart({ cart, setCart, getStock }) {
+  const notify = useNotification()
 
   const totalItems = cart.reduce(
     (total, product) =>
@@ -18,7 +20,8 @@ function Cart({ cart, setCart, getStock }) {
   function increaseQuantity(productId) {
     setCart((previousCart) =>
       previousCart.map((product) =>
-        product.id === productId
+        product.id === productId &&
+        (product.quantity || 1) < getStock(productId)
           ? {
               ...product,
               quantity: (product.quantity || 1) + 1
@@ -29,6 +32,11 @@ function Cart({ cart, setCart, getStock }) {
   }
 
   function decreaseQuantity(productId) {
+    const product = cart.find((item) => item.id === productId)
+    if (product && (product.quantity || 1) === 1) {
+      removeProduct(productId)
+      return
+    }
     setCart((previousCart) =>
       previousCart
         .map((product) =>
@@ -46,6 +54,9 @@ function Cart({ cart, setCart, getStock }) {
   }
 
   function removeProduct(productId) {
+    const product = cart.find((item) => item.id === productId)
+    if (!product) return
+    notify(`${product.name} removed from your cart.`)
     setCart((previousCart) =>
       previousCart.filter(
         (product) => product.id !== productId

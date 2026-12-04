@@ -1,9 +1,17 @@
 
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import OrderTracking from './OrderTracking.jsx'
 
 function Orders({ orders }) {
   const location = useLocation()
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState('')
+  const statuses = [...new Set(orders.map((order) => order.status))]
+  const matching = orders.filter((order) =>
+    (!status || order.status === status) &&
+    order.reference.toLowerCase().includes(query.trim().toLowerCase())
+  )
 
   const placedOrder = orders.find(
     (order) =>
@@ -53,6 +61,16 @@ function Orders({ orders }) {
 
       </div>
 
+      {orders.length > 0 && (
+        <div className="marketplace-controls">
+          <input type="search" aria-label="Search by order reference" placeholder="Search by order reference" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <select aria-label="Filter orders by status" value={status} onChange={(event) => setStatus(event.target.value)}>
+            <option value="">All Statuses</option>
+            {statuses.map((option) => <option key={option}>{option}</option>)}
+          </select>
+        </div>
+      )}
+
       {orders.length === 0 ? (
 
         <div className="empty-orders">
@@ -74,11 +92,13 @@ function Orders({ orders }) {
 
         </div>
 
+      ) : matching.length === 0 ? (
+        <p role="status">No orders match your search and status.</p>
       ) : (
 
         <div className="orders-list">
 
-          {orders.map((order) => (
+          {matching.map((order) => (
 
             <article
               className="order-card"

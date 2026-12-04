@@ -1,8 +1,9 @@
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
-function Checkout({ cart, user, placeOrder }) {
+function Checkout({ cart, user, placeOrder, getStock }) {
+  const submitting = useRef(false)
   const navigate = useNavigate()
 
   const [formData, setFormData] = useState({
@@ -31,6 +32,7 @@ function Checkout({ cart, user, placeOrder }) {
 
   function handleSubmit(e) {
     e.preventDefault()
+    if (submitting.current || cart.length === 0 || !user) return
     setError('')
 
     const { name, address, city, state } = formData
@@ -45,15 +47,25 @@ function Checkout({ cart, user, placeOrder }) {
       return
     }
 
+    const unavailable = cart.filter((item) => (item.quantity || 1) > getStock(item.id))
+    if (unavailable.length > 0) {
+      const names = unavailable.map((item) => item.name + ' (' + getStock(item.id) + ' available)')
+      setError('Reduce quantities or remove these items before checking out: ' + names.join(', ') + '.')
+      return
+    }
+
+    submitting.current = true
     const orderId = placeOrder({
       city: city.trim(),
       state: state.trim()
     })
 
     if (!orderId) {
+      submitting.current = false
       setError(
-  'Unable to place your order. Please check available stock and review your shopping cart.'
-)
+        'Unable to place your order. Please check available stock and review your shopping cart.'
+      )
+      return
     }
 
     navigate('/orders', {

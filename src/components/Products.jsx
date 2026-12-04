@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
 function Products({
   products,
@@ -11,9 +11,11 @@ function Products({
   isWishlist = false
 }) {
 
-  const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
-  const [sortOption, setSortOption] = useState('default')
+  const [params, setParams] = useSearchParams()
+  const searchTerm = params.get('q') ?? ''
+  const selectedCategory = params.get('category') ?? 'all'
+  const sortOption = params.get('sort') ?? 'default'
+  const hasFilters = Boolean(searchTerm || selectedCategory !== 'all' || sortOption !== 'default')
   const [message, setMessage] = useState('')
 
   const filteredProducts = products.filter((product) => {
@@ -48,20 +50,21 @@ function Products({
     return 0
   })
 
-  function handleAddToCart(product) {
+  function updateFilter(key, value, defaultValue, replace = false) {
+    const next = new URLSearchParams(params)
+    if (value === defaultValue) next.delete(key)
+    else next.set(key, value)
+    setParams(next, { replace, preventScrollReset: true })
+  }
 
-  const added = addToCart(product)
-
-  setMessage(
-    added
-      ? `${product.name} added to your cart!`
-      : 'You cannot add more than the available stock.'
-  )
-}
   function clearFilters() {
-    setSearchTerm('')
-    setSelectedCategory('all')
-    setSortOption('default')
+    const next = new URLSearchParams(params)
+    for (const key of ['q', 'category', 'sort']) next.delete(key)
+    setParams(next, { preventScrollReset: true })
+  }
+
+  function handleAddToCart(product) {
+    setMessage(addToCart(product) ? '' : 'You cannot add more than the available stock.')
   }
 
   return (
@@ -104,14 +107,14 @@ function Products({
             placeholder="Search products or farmers..."
             aria-label="Search products"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => updateFilter('q', e.target.value, '', true)}
           />
 
           <select
             aria-label="Filter by category"
             value={selectedCategory}
             onChange={(e) =>
-              setSelectedCategory(e.target.value)
+              updateFilter('category', e.target.value, 'all')
             }
           >
             <option value="all">All Categories</option>
@@ -125,7 +128,7 @@ function Products({
             aria-label="Sort products"
             value={sortOption}
             onChange={(e) =>
-              setSortOption(e.target.value)
+              updateFilter('sort', e.target.value, 'default')
             }
           >
             <option value="default">Sort By</option>
@@ -136,6 +139,8 @@ function Products({
 
         </div>
       )}
+
+      {hasFilters && <button type="button" onClick={clearFilters}>Clear Filters</button>}
 
       <div className="marketplace-results">
         <p>
@@ -282,11 +287,7 @@ function Products({
               >
                 Explore Marketplace
               </Link>
-            ) : (
-              <button onClick={clearFilters}>
-                Clear Filters
-              </button>
-            )}
+            ) : null}
 
           </div>
         )}

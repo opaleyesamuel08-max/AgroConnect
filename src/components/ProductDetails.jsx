@@ -1,13 +1,16 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import ProductExtras from './ProductExtras.jsx'
 
-function ProductDetails({
+function ProductDetailsContent({
   products,
   addToCart,
   getStock,
   wishlist,
-  toggleWishlist
+  toggleWishlist,
+  user,
+  recordProductView
 }) {
 
   const { id } = useParams()
@@ -18,6 +21,12 @@ function ProductDetails({
   const product = products.find(
     (item) => String(item.id) === id
   )
+
+  const productId = product?.id
+
+  useEffect(() => {
+    if (productId != null) recordProductView(productId)
+  }, [productId, recordProductView])
 
   if (!product) {
     return (
@@ -52,11 +61,7 @@ function ProductDetails({
 
   const added = addToCart(product, quantity)
 
-  setMessage(
-    added
-      ? `${quantity} × ${product.name} added to your cart!`
-      : 'Not enough stock available for this quantity.'
-  )
+  setMessage(added ? '' : 'Not enough stock available for this quantity.')
 }
 
   return (
@@ -226,8 +231,26 @@ function ProductDetails({
         </div>
 
       </div>
+      <ProductExtras
+  key={product.id}
+  product={product}
+  products={products}
+  user={user}
+/>
 
     </section>
+  )
+}
+
+function ProductDetails(props) {
+
+  const { id } = useParams()
+
+  return (
+    <ProductDetailsContent
+      key={id}
+      {...props}
+    />
   )
 }
 
