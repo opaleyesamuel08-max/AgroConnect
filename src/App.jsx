@@ -12,6 +12,10 @@ import AccountForm from './components/AccountForm.jsx'
 import ProductDetails from './components/ProductDetails.jsx'
 import Checkout from './components/Checkout.jsx'
 import Orders from './components/Orders.jsx'
+import StockManager from './components/StockManager.jsx'
+
+
+
 
 import { initialProducts } from './data/products.js'
 import './App.css'
@@ -42,6 +46,10 @@ function App() {
 
 const [orders, setOrders] = useState(() =>
   readStorage('agroconnect-orders', [])
+)
+
+const [inventory, setInventory] = useState(() =>
+  readStorage('agroconnect-inventory', {})
 )
 
   const [account, setAccount] = useState(() =>
@@ -85,6 +93,13 @@ useEffect(() => {
   )
 }, [orders])
 
+useEffect(() => {
+  localStorage.setItem(
+    'agroconnect-inventory',
+    JSON.stringify(inventory)
+  )
+}, [inventory])
+
   function logout() {
     setAccount((previousAccount) =>
       previousAccount
@@ -108,13 +123,70 @@ function toggleWishlist(productId) {
   })
 }
 
+
+function getStock(productId) {
+
+  const exists = products.some(
+    (product) => product.id === productId
+  )
+
+  if (!exists) {
+    return 0
+  }
+
+  return inventory[productId] ?? 20
+}
+
+function updateStock(productId, quantity) {
+
+  if (user?.role !== 'farmer') {
+    return
+  }
+
+  if (
+    !Number.isSafeInteger(quantity) ||
+    quantity < 0 ||
+    quantity > 1000000
+  ) {
+    return
+  }
+
+  setInventory((previous) => ({
+    ...previous,
+    [productId]: quantity
+  }))
+}
+
+
+
 function addToCart(product, quantity = 1) {
+
+  if (!Number.isSafeInteger(quantity) || quantity < 1) {
+    return false
+  }
+
+  const existingProduct = cart.find(
+    (item) => item.id === product.id
+  )
+
+  const currentQuantity = existingProduct
+    ? existingProduct.quantity || 1
+    : 0
+
+  const availableStock = getStock(product.id)
+
+  if (currentQuantity + quantity > availableStock) {
+    return false
+  }
+
   setCart((previousCart) => {
-    const existingProduct = previousCart.find(
+
+    const existing = previousCart.find(
       (item) => item.id === product.id
     )
 
-    if (existingProduct) {
+    if (existing) {
+
       return previousCart.map((item) =>
         item.id === product.id
           ? {
@@ -124,11 +196,18 @@ function addToCart(product, quantity = 1) {
             }
           : item
       )
+
     }
 
-    return [...previousCart, { ...product, quantity }]
+    return [
+      ...previousCart,
+      { ...product, quantity }
+    ]
   })
+
+  return true
 }
+
 
 
 function placeOrder(deliveryInformation) {
@@ -136,6 +215,15 @@ function placeOrder(deliveryInformation) {
   if (!user || cart.length === 0) {
     return null
   }
+
+  const insufficientStock = cart.some(
+  (product) =>
+    (product.quantity || 1) > getStock(product.id)
+)
+
+if (insufficientStock) {
+  return null
+}
 
   const orderId = crypto.randomUUID()
 
@@ -179,9 +267,24 @@ function placeOrder(deliveryInformation) {
     ...previousOrders
   ])
 
-  setCart([])
+ setInventory((previous) => {
 
-  return orderId
+  const updated = { ...previous }
+
+  orderItems.forEach((product) => {
+
+    updated[product.id] =
+      (updated[product.id] ?? 20) -
+      product.quantity
+
+  })
+
+  return updated
+})
+
+setCart([])
+
+return orderId
 }
 
 
@@ -200,28 +303,53 @@ function updateOrderStatus(orderId, newStatus) {
       'Shipped (Demo)',
       'Cancelled (Demo)'
     ],
-    'Shipped (Demo)': ['Delivered (Demo)'],
+    'Shipped (Demo)': [
+      'Delivered (Demo)'
+    ],
     'Delivered (Demo)': [],
     'Cancelled (Demo)': []
   }
 
-  setOrders((previousOrders) =>
-    previousOrders.map((order) => {
-
-      if (
-        order.id === orderId &&
-        allowedTransitions[order.status]?.includes(newStatus)
-      ) {
-        return {
-          ...order,
-          status: newStatus
-        }
-      }
-
-      return order
-    })
+  const selectedOrder = orders.find(
+    (order) => order.id === orderId
   )
+
+  if (
+    !selectedOrder ||
+    !allowedTransitions[selectedOrder.status]
+      ?.includes(newStatus)
+  ) {
+    return
+  }
+
+  setOrders((previousOrders) =>
+    previousOrders.map((order) =>
+      order.id === orderId
+        ? { ...order, status: newStatus }
+        : order
+    )
+  )
+
+  if (newStatus === 'Cancelled (Demo)') {
+
+    setInventory((previous) => {
+
+      const updated = { ...previous }
+
+      selectedOrder.items.forEach((product) => {
+
+        updated[product.id] =
+          (updated[product.id] ?? 20) +
+          product.quantity
+
+      })
+
+      return updated
+    })
+  }
 }
+
+    
 
 
 
@@ -248,6 +376,7 @@ function updateOrderStatus(orderId, newStatus) {
              <Products
                 products={products}
                 addToCart={addToCart}
+                getStock={getStock}
                 wishlist={wishlist}
                 toggleWishlist={toggleWishlist}
               />
@@ -263,6 +392,7 @@ function updateOrderStatus(orderId, newStatus) {
       <Products
         products={products}
         addToCart={addToCart}
+        getStock={getStock}
         wishlist={wishlist}
         toggleWishlist={toggleWishlist}
       />
@@ -278,6 +408,7 @@ function updateOrderStatus(orderId, newStatus) {
     <ProductDetails
       products={products}
       addToCart={addToCart}
+      getStock={getStock}
       wishlist={wishlist}
       toggleWishlist={toggleWishlist}
     />
@@ -294,6 +425,7 @@ function updateOrderStatus(orderId, newStatus) {
         wishlist.includes(String(product.id))
       )}
       addToCart={addToCart}
+      getStock={getStock}
       wishlist={wishlist}
       toggleWishlist={toggleWishlist}
       isWishlist={true}
@@ -311,6 +443,7 @@ function updateOrderStatus(orderId, newStatus) {
     <Cart
       cart={cart}
       setCart={setCart}
+      getStock={getStock}
     />
   }
 />
@@ -350,18 +483,27 @@ function updateOrderStatus(orderId, newStatus) {
 
 {/* FARMER DASHBOARD */}
 
+
 <Route
   path="/dashboard"
   element={
     !user ? (
       <Navigate to="/login" replace />
     ) : user.role === 'farmer' ? (
-      <FarmerDashboard
-        products={products}
-        setProducts={setProducts}
-        orders={orders}
-        updateOrderStatus={updateOrderStatus}
-      />
+      <>
+        <FarmerDashboard
+          products={products}
+          setProducts={setProducts}
+          orders={orders}
+          updateOrderStatus={updateOrderStatus}
+        />
+
+        <StockManager
+          products={products}
+          getStock={getStock}
+          updateStock={updateStock}
+        />
+      </>
     ) : (
       <Navigate to="/account" replace />
     )

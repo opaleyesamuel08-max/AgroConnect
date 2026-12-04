@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 function Products({
   products,
   addToCart,
+  getStock,
   wishlist,
   toggleWishlist,
   isWishlist = false
@@ -48,10 +49,15 @@ function Products({
   })
 
   function handleAddToCart(product) {
-    addToCart(product)
-    setMessage(`${product.name} added to your cart!`)
-  }
 
+  const added = addToCart(product)
+
+  setMessage(
+    added
+      ? `${product.name} added to your cart!`
+      : 'You cannot add more than the available stock.'
+  )
+}
   function clearFilters() {
     setSearchTerm('')
     setSelectedCategory('all')
@@ -209,6 +215,20 @@ function Products({
                   ₦{product.price.toLocaleString()}
                 </strong>
 
+                <p className={`stock-label ${
+  getStock(product.id) === 0
+    ? 'out'
+    : getStock(product.id) <= 5
+      ? 'low'
+      : ''
+}`}>
+
+  {getStock(product.id) === 0
+    ? 'Out of Stock'
+    : `${getStock(product.id)} units available`}
+
+</p>
+
                 <div className="product-card-actions">
 
                   <Link
@@ -219,13 +239,14 @@ function Products({
                   </Link>
 
                   <button
-                    className="product-add-button"
-                    onClick={() =>
-                      handleAddToCart(product)
-                    }
-                  >
-                    Add to Cart
-                  </button>
+  className="product-add-button"
+  disabled={getStock(product.id) === 0}
+  onClick={() => handleAddToCart(product)}
+>
+  {getStock(product.id) === 0
+    ? 'Out of Stock'
+    : 'Add to Cart'}
+</button>
 
                 </div>
 

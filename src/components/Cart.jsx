@@ -1,7 +1,7 @@
 
 import { Link } from 'react-router'
 
-function Cart({ cart, setCart }) {
+function Cart({ cart, setCart, getStock }) {
 
   const totalItems = cart.reduce(
     (total, product) =>
@@ -139,6 +139,9 @@ function Cart({ cart, setCart }) {
 
                       <button
                         aria-label={`Increase ${product.name} quantity`}
+                        disabled={
+  (product.quantity || 1) >= getStock(product.id)
+}
                         onClick={() =>
                           increaseQuantity(product.id)
                         }

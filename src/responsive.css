@@ -908,3 +908,68 @@ textarea {
   }
 
 }
+
+
+
+/* RESPONSIVE STOCK MANAGEMENT */
+
+@media (max-width: 768px) {
+
+  .stock-manager {
+    padding: 25px 15px;
+  }
+
+  .stock-heading h2 {
+    font-size: 25px;
+  }
+
+  .stock-summary {
+    gap: 10px;
+  }
+
+  .stock-summary > div {
+    padding: 15px;
+  }
+
+  .stock-summary p {
+    font-size: 12px;
+  }
+
+  .stock-summary h2 {
+    font-size: 24px;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .stock-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stock-card {
+    padding: 16px;
+  }
+
+  .stock-product img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .stock-form button {
+    font-size: 13px;
+  }
+
+}
+
+@media (max-width: 380px) {
+
+  .stock-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .stock-form {
+    grid-template-columns: 1fr;
+  }
+
+}

@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router'
 function ProductDetails({
   products,
   addToCart,
+  getStock,
   wishlist,
   toggleWishlist
 }) {
@@ -45,14 +46,18 @@ function ProductDetails({
   )
 
   const totalPrice = product.price * quantity
+  const availableStock = getStock(product.id)
 
   function handleAddToCart() {
-    addToCart(product, quantity)
 
-    setMessage(
-      `${quantity} × ${product.name} added to your cart!`
-    )
-  }
+  const added = addToCart(product, quantity)
+
+  setMessage(
+    added
+      ? `${quantity} × ${product.name} added to your cart!`
+      : 'Not enough stock available for this quantity.'
+  )
+}
 
   return (
     <section className="product-details-page">
@@ -104,6 +109,20 @@ function ProductDetails({
             {product.description}
           </p>
 
+          <p className={`stock-label ${
+  availableStock === 0
+    ? 'out'
+    : availableStock <= 5
+      ? 'low'
+      : ''
+}`}>
+
+  {availableStock === 0
+    ? 'Currently Out of Stock'
+    : `${availableStock} units available`}
+
+</p>
+
           <div className="seller-information">
 
             <span className="seller-avatar">
@@ -137,9 +156,11 @@ function ProductDetails({
               </button>
 
               <span>{quantity}</span>
+              
 
               <button
                 aria-label="Increase quantity"
+                disabled={quantity >= availableStock}
                 onClick={() =>
                   setQuantity((previous) => previous + 1)
                 }
@@ -160,14 +181,18 @@ function ProductDetails({
           </div>
 
           <div className="details-actions">
-
-            <button
-              className="details-add-button"
-              onClick={handleAddToCart}
-            >
-              🛒 Add to Cart
-            </button>
-
+<button
+  className="details-add-button"
+  disabled={
+    availableStock === 0 ||
+    quantity > availableStock
+  }
+  onClick={handleAddToCart}
+>
+  {availableStock === 0
+    ? 'Out of Stock'
+    : '🛒 Add to Cart'}
+</button>
             <button
               className="details-save-button"
               aria-pressed={isSaved}

@@ -3138,3 +3138,172 @@ a:focus-visible {
   font-size: 13px;
   line-height: 1.6;
 }
+
+
+
+/* ==================================
+   STOCK AND INVENTORY MANAGEMENT
+================================== */
+
+.stock-manager {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 30px 5% 50px;
+  min-width: 0;
+}
+
+.stock-heading {
+  margin-bottom: 25px;
+}
+
+.stock-heading h2 {
+  color: #173e28;
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.stock-heading p {
+  color: #718075;
+  line-height: 1.6;
+}
+
+.stock-summary {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stock-summary > div {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #e1e9de;
+}
+
+.stock-summary p {
+  color: #718075;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.stock-summary h2 {
+  color: #1b5e20;
+  font-size: 30px;
+}
+
+.stock-summary > div:nth-child(2) h2 {
+  color: #b26a00;
+}
+
+.stock-summary > div:nth-child(3) h2 {
+  color: #c62828;
+}
+
+.stock-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+
+.stock-card {
+  background: white;
+  padding: 22px;
+  border: 1px solid #e1e9de;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.stock-product {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.stock-product img {
+  width: 75px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.stock-product div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stock-product h3 {
+  font-size: 17px;
+  color: #173e28;
+  margin-bottom: 8px;
+}
+
+.stock-product p {
+  color: #777;
+  font-size: 13px;
+}
+
+.stock-label {
+  display: inline-block;
+  color: #1b5e20;
+  background: #e8f5e9;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+.stock-label.low {
+  color: #985b00;
+  background: #fff3d9;
+}
+
+.stock-label.out {
+  color: #b71c1c;
+  background: #ffebee;
+}
+
+.stock-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.stock-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dbe5d9;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+.stock-form button {
+  min-height: 44px;
+  background: #1b5e20;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.stock-form button:hover {
+  background: #2e7d32;
+}
+
+.product-card-actions .product-add-button:disabled,
+.details-add-button:disabled,
+.quantity-controls button:disabled {
+  background: #e1e5df;
+  color: #656565;
+  border-color: #d3d8d0;
+  cursor: not-allowed;
+}

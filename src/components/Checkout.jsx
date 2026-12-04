@@ -51,8 +51,9 @@ function Checkout({ cart, user, placeOrder }) {
     })
 
     if (!orderId) {
-      setError('Unable to place your order.')
-      return
+      setError(
+  'Unable to place your order. Please check available stock and review your shopping cart.'
+)
     }
 
     navigate('/orders', {
