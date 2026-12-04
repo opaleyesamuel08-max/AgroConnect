@@ -1,0 +1,167 @@
+
+import { Link, useLocation } from 'react-router'
+
+function Orders({ orders }) {
+  const location = useLocation()
+
+  const placedOrder = orders.find(
+    (order) =>
+      order.id === location.state?.placedOrderId
+  )
+
+  return (
+    <section className="orders-page">
+
+      {placedOrder && (
+
+        <div className="order-confirmation">
+
+          <span className="order-confirmation-icon">
+            ✓
+          </span>
+
+          <h2>Order Placed Successfully!</h2>
+
+          <p>Thank you for shopping with AgroConnect.</p>
+
+          <strong>
+            Order Reference: {placedOrder.reference}
+          </strong>
+
+          <small>
+            This is a demo order. No payment was made.
+          </small>
+
+        </div>
+
+      )}
+
+      <div className="orders-heading">
+
+        <div>
+          <h1>My Orders</h1>
+          <p>View your previous purchases.</p>
+        </div>
+
+        <Link
+          className="primary-link"
+          to="/marketplace"
+        >
+          Continue Shopping
+        </Link>
+
+      </div>
+
+      {orders.length === 0 ? (
+
+        <div className="empty-orders">
+
+          <span>📦</span>
+
+          <h2>No orders yet</h2>
+
+          <p>
+            Your completed orders will appear here.
+          </p>
+
+          <Link
+            className="primary-link"
+            to="/marketplace"
+          >
+            Start Shopping
+          </Link>
+
+        </div>
+
+      ) : (
+
+        <div className="orders-list">
+
+          {orders.map((order) => (
+
+            <article
+              className="order-card"
+              key={order.id}
+            >
+
+              <div className="order-card-header">
+
+                <div>
+                  <h3>{order.reference}</h3>
+
+                  <p>
+                    {new Date(
+                      order.createdAt
+                    ).toLocaleDateString('en-NG')}
+                  </p>
+                </div>
+
+                <span className="order-status">
+                  {order.status}
+                </span>
+
+              </div>
+
+              <div className="order-products">
+
+                {order.items.map((product, index) => (
+
+                  <div
+                    className="order-product"
+                    key={`${product.id}-${index}`}
+                  >
+
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                    />
+
+                    <div>
+                      <h4>{product.name}</h4>
+
+                      <p>
+                        Quantity: {product.quantity}
+                      </p>
+                    </div>
+
+                    <strong>
+                      ₦{(
+                        product.price * product.quantity
+                      ).toLocaleString()}
+                    </strong>
+
+                  </div>
+
+                ))}
+
+              </div>
+
+              <div className="order-card-footer">
+
+                <div>
+                  <small>Delivery Location</small>
+                  <p>{order.city}, {order.state}</p>
+                </div>
+
+                <div>
+                  <small>Order Total</small>
+                  <h3>
+                    ₦{order.total.toLocaleString()}
+                  </h3>
+                </div>
+
+              </div>
+
+            </article>
+
+          ))}
+
+        </div>
+
+      )}
+
+    </section>
+  )
+}
+
+export default Orders

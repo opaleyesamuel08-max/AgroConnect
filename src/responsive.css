@@ -734,3 +734,98 @@ textarea {
 
 }
 
+
+/* RESPONSIVE CHECKOUT AND ORDERS */
+
+@media (max-width: 900px) {
+
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .checkout-page,
+  .orders-page {
+    padding: 30px 4%;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .checkout-page,
+  .orders-page {
+    width: 100%;
+    padding: 25px 15px;
+  }
+
+  .checkout-heading h1,
+  .orders-heading h1 {
+    font-size: 28px;
+  }
+
+  .checkout-form-card,
+  .checkout-order-card {
+    padding: 18px;
+    border-radius: 10px;
+  }
+
+  .checkout-product,
+  .order-product {
+    grid-template-columns:
+      50px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .checkout-product img,
+  .order-product img {
+    width: 50px;
+    height: 50px;
+  }
+
+  .checkout-product strong,
+  .order-product strong {
+    grid-column: 2;
+  }
+
+  .checkout-final-total strong {
+    font-size: 22px;
+  }
+
+  .orders-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .orders-heading .primary-link {
+    text-align: center;
+    width: 100%;
+  }
+
+  .order-confirmation {
+    padding: 25px 15px;
+  }
+
+  .order-confirmation h2 {
+    font-size: 23px;
+  }
+
+  .order-card-header,
+  .order-card-footer {
+    padding: 16px;
+  }
+
+  .order-products {
+    padding: 5px 15px;
+  }
+
+  .account-quick-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .place-order-button {
+    width: 100%;
+    min-height: 48px;
+  }
+
+}

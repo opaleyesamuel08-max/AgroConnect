@@ -1,16 +1,28 @@
 
 import { useState } from 'react'
+import { Link } from 'react-router'
 
-function Products({ products, cart, setCart }) {
+function Products({
+  products,
+  addToCart,
+  wishlist,
+  toggleWishlist,
+  isWishlist = false
+}) {
+
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
+  const [sortOption, setSortOption] = useState('default')
+  const [message, setMessage] = useState('')
 
-  
   const filteredProducts = products.filter((product) => {
+
+    const search = searchTerm.trim().toLowerCase()
+
     const matchesSearch =
-      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.seller.toLowerCase().includes(searchTerm.toLowerCase())
+      product.name.toLowerCase().includes(search) ||
+      product.description.toLowerCase().includes(search) ||
+      product.seller.toLowerCase().includes(search)
 
     const matchesCategory =
       selectedCategory === 'all' ||
@@ -19,70 +31,171 @@ function Products({ products, cart, setCart }) {
     return matchesSearch && matchesCategory
   })
 
-  function addToCart(product) {
-    setCart((previousCart) => {
-      const existingProduct = previousCart.find(
-        (item) => item.id === product.id
-      )
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (sortOption === 'low-high') {
+      return a.price - b.price
+    }
 
-      if (existingProduct) {
-        return previousCart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: (item.quantity || 1) + 1 }
-            : item
-        )
-      }
+    if (sortOption === 'high-low') {
+      return b.price - a.price
+    }
 
-      return [...previousCart, { ...product, quantity: 1 }]
-    })
+    if (sortOption === 'name') {
+      return a.name.localeCompare(b.name)
+    }
+
+    return 0
+  })
+
+  function handleAddToCart(product) {
+    addToCart(product)
+    setMessage(`${product.name} added to your cart!`)
+  }
+
+  function clearFilters() {
+    setSearchTerm('')
+    setSelectedCategory('all')
+    setSortOption('default')
   }
 
   return (
     <section className="products">
+
       <div className="products-heading">
-        <h2>Explore Our Marketplace</h2>
-        <p>Discover fresh produce directly from trusted farmers.</p>
+
+        <h2>
+          {isWishlist
+            ? 'My Wishlist'
+            : 'Explore Our Marketplace'}
+        </h2>
+
+        <p>
+          {isWishlist
+            ? 'Your favourite agricultural products in one place.'
+            : 'Discover fresh produce directly from trusted farmers.'}
+        </p>
+
       </div>
 
-      <div className="marketplace-controls">
-        <input
-          type="text"
-          placeholder="Search products or farmers..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
+      {message && (
+        <div className="shopping-message" role="status">
+          <span>✓ {message}</span>
 
-        <select
-          value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-        >
-          <option value="all">All Categories</option>
-          <option value="Vegetables">Vegetables</option>
-          <option value="Grains">Grains</option>
-          <option value="Fruits">Fruits</option>
-          <option value="Livestock">Livestock</option>
-        </select>
-      </div>
+          <button
+            aria-label="Dismiss message"
+            onClick={() => setMessage('')}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {products.length > 0 && (
+        <div className="marketplace-controls">
+
+          <input
+            type="search"
+            placeholder="Search products or farmers..."
+            aria-label="Search products"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+
+          <select
+            aria-label="Filter by category"
+            value={selectedCategory}
+            onChange={(e) =>
+              setSelectedCategory(e.target.value)
+            }
+          >
+            <option value="all">All Categories</option>
+            <option value="Vegetables">Vegetables</option>
+            <option value="Grains">Grains</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Livestock">Livestock</option>
+          </select>
+
+          <select
+            aria-label="Sort products"
+            value={sortOption}
+            onChange={(e) =>
+              setSortOption(e.target.value)
+            }
+          >
+            <option value="default">Sort By</option>
+            <option value="low-high">Price: Low to High</option>
+            <option value="high-low">Price: High to Low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+
+        </div>
+      )}
 
       <div className="marketplace-results">
         <p>
-          Showing {filteredProducts.length} of {products.length} products
+          Showing {sortedProducts.length} of {products.length} products
         </p>
       </div>
 
       <div className="product-list">
-        {filteredProducts.length > 0 ? (
-          filteredProducts.map((product) => (
-            <div className="product-card" key={product.id}>
+
+        {sortedProducts.map((product) => {
+
+          const isSaved = wishlist.includes(
+            String(product.id)
+          )
+
+          return (
+            <article
+              className="product-card"
+              key={product.id}
+            >
+
               <div className="product-image">
-                <img src={product.image} alt={product.name} />
+
+                <Link
+                  to={`/product/${product.id}`}
+                  className="product-image-link"
+                >
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    loading="lazy"
+                  />
+                </Link>
+
                 <span className="product-category">
                   {product.category}
                 </span>
+
+                <button
+                  type="button"
+                  className={`wishlist-heart ${
+                    isSaved ? 'saved' : ''
+                  }`}
+                  onClick={() =>
+                    toggleWishlist(product.id)
+                  }
+                  aria-pressed={isSaved}
+                  aria-label={
+                    isSaved
+                      ? `Remove ${product.name} from wishlist`
+                      : `Save ${product.name} to wishlist`
+                  }
+                >
+                  {isSaved ? '♥' : '♡'}
+                </button>
+
               </div>
 
               <div className="product-info">
-                <h3>{product.name}</h3>
+
+                <Link
+                  className="product-title-link"
+                  to={`/product/${product.id}`}
+                >
+                  <h3>{product.name}</h3>
+                </Link>
 
                 <p className="product-description">
                   {product.description}
@@ -92,33 +205,73 @@ function Products({ products, cart, setCart }) {
                   Seller: {product.seller}
                 </p>
 
-                <div className="product-bottom">
-                  <strong className="product-price">
-                    ₦{product.price.toLocaleString()}
-                  </strong>
+                <strong className="product-price">
+                  ₦{product.price.toLocaleString()}
+                </strong>
 
-                  <button onClick={() => addToCart(product)}>
+                <div className="product-card-actions">
+
+                  <Link
+                    className="view-product-button"
+                    to={`/product/${product.id}`}
+                  >
+                    View Details
+                  </Link>
+
+                  <button
+                    className="product-add-button"
+                    onClick={() =>
+                      handleAddToCart(product)
+                    }
+                  >
                     Add to Cart
                   </button>
+
                 </div>
+
               </div>
-            </div>
-          ))
-        ) : (
+
+            </article>
+          )
+        })}
+
+        {sortedProducts.length === 0 && (
           <div className="no-products">
-            <h3>No products found</h3>
-            <p>Try searching for something else.</p>
-            <button
-              onClick={() => {
-                setSearchTerm('')
-                setSelectedCategory('all')
-              }}
-            >
-              Clear Filters
-            </button>
+
+            <span className="empty-product-icon">
+              {isWishlist ? '♡' : '🔍'}
+            </span>
+
+            <h3>
+              {isWishlist && products.length === 0
+                ? 'Your wishlist is empty'
+                : 'No products found'}
+            </h3>
+
+            <p>
+              {isWishlist && products.length === 0
+                ? 'Save products you love by tapping the heart icon.'
+                : 'Try another search or change your filters.'}
+            </p>
+
+            {isWishlist && products.length === 0 ? (
+              <Link
+                className="primary-link"
+                to="/marketplace"
+              >
+                Explore Marketplace
+              </Link>
+            ) : (
+              <button onClick={clearFilters}>
+                Clear Filters
+              </button>
+            )}
+
           </div>
         )}
+
       </div>
+
     </section>
   )
 }

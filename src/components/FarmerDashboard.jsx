@@ -1,5 +1,7 @@
 
 import { useState } from 'react'
+import FarmerAnalytics from './FarmerAnalytics.jsx'
+import FarmerOrders from './FarmerOrders.jsx'
 
 const emptyForm = {
   name: '',
@@ -10,7 +12,7 @@ const emptyForm = {
   image: ''
 }
 
-function FarmerDashboard({ products, setProducts }) {
+function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
   const [formData, setFormData] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)
   const [showForm, setShowForm] = useState(false)
@@ -372,6 +374,12 @@ function FarmerDashboard({ products, setProducts }) {
           </table>
         </div>
       </div>
+      <FarmerAnalytics orders={orders} />
+
+      <FarmerOrders
+  orders={orders}
+  updateOrderStatus={updateOrderStatus}
+/>
     </section>
   )
 }

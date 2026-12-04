@@ -51,14 +51,28 @@ function Navbar({ cart, user, logout }) {
           </NavLink>
         </li>
 
-        <li>
-          <NavLink
-            to="/marketplace"
-            onClick={closeMenu}
-          >
-            Marketplace
-          </NavLink>
-        </li>
+       
+<li>
+  <NavLink
+    to="/marketplace"
+    onClick={closeMenu}
+  >
+    Marketplace
+  </NavLink>
+</li>
+
+{/* WISHLIST LINK */}
+
+<li>
+  <NavLink
+    to="/wishlist"
+    onClick={closeMenu}
+  >
+    ♡ Wishlist
+  </NavLink>
+</li>
+
+
 
         <li>
           <NavLink
