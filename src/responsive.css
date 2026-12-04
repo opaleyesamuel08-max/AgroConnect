@@ -829,3 +829,82 @@ textarea {
   }
 
 }
+
+
+/* RESPONSIVE ORDER TRACKING */
+
+@media (max-width: 768px) {
+
+  .tracking-stages {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 25px;
+  }
+
+  .tracking-stage {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 15px;
+  }
+
+  .tracking-stage-icon {
+    width: 46px;
+    height: 46px;
+    margin: 0;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .tracking-stage-info {
+    min-width: 0;
+  }
+
+  .tracking-stage:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: calc(50% + 23px);
+    height: 25px;
+    width: 2px;
+    background: #dce5da;
+  }
+
+  .tracking-stage.completed::after {
+    background: #388e3c;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .order-tracking {
+    margin: 15px;
+    padding: 18px;
+  }
+
+  .tracking-heading h3 {
+    font-size: 18px;
+  }
+
+  .tracking-stage h4 {
+    font-size: 14px;
+  }
+
+  .tracking-demo-note {
+    font-size: 11px;
+  }
+
+  .tracking-cancelled {
+    margin: 15px;
+    padding: 15px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .tracking-progress-fill {
+    transition: none;
+  }
+
+}

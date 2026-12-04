@@ -1,5 +1,6 @@
 
 import { Link, useLocation } from 'react-router'
+import OrderTracking from './OrderTracking.jsx'
 
 function Orders({ orders }) {
   const location = useLocation()
@@ -101,6 +102,8 @@ function Orders({ orders }) {
                 </span>
 
               </div>
+
+              <OrderTracking status={order.status} />
 
               <div className="order-products">
 
