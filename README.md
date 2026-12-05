@@ -72,6 +72,8 @@ Vite writes the production site to `dist/`. The included `vercel.json` uses the 
 
 ## Image sources
 
+The immersive farming backdrop is an AI-generated 3D-style landscape. Desktop and mobile JPEGs live in `public/market/`. The backdrop is decorative and the hero animation respects reduced-motion settings.
+
 - `public/market/` contains AI-generated photographic illustrations created with OpenAI’s built-in image generation tool. The marketplace scene and farmer portraits are fictional. The images were resized and saved as local JPEGs, including a smaller hero image for narrow displays.
 - The original seed catalogue entries retain their existing Unsplash URLs in `src/data/products.js`. Those photos are produce illustrations and have no asserted Nigerian provenance. The original tomato and pepper listings display generated local equivalents. Farmer-supplied image URLs remain as entered.
 - The AgroConnect field-and-sprout mark is an original SVG authored for this release.
@@ -81,6 +83,8 @@ Vite writes the production site to `dist/`. The included `vercel.json` uses the 
 
 - Landscape editorial photograph for a premium Nigerian agricultural marketplace homepage. Open-air produce market in southwestern Nigeria. Foreground Nigerian woman produce seller in a deep green patterned headwrap discussing ripe tomatoes with a Nigerian customer, market crates of red peppers and green plantains, warm late afternoon daylight, busy authentic open-sided market stalls softly out of focus. Candid, documentary texture, natural skin and hands, no signage or text, no watermarks. Subjects centered for responsive crop.
 - A contact sheet of twelve distinct editorial photographs in exactly four equal columns and three equal rows, full-bleed edge-to-edge rectangular cells, no gutters, no text. All set in Nigeria, warm realistic editorial photography. Row 1: close-up red tomatoes; white beans and dry maize in bowls; green plantain bunch; healthy goats in a small farm paddock. Row 2: Nigerian woman farmer in a headwrap in vegetable field; Nigerian man farmer beside maize rows; Nigerian woman farmer with basket of leafy greens in farmland; close-up red peppers. Row 3: yam tubers; cassava roots; fresh whole okra pods; fresh Nigerian ugu fluted pumpkin leaves. Each subject centered in its respective cell, photographed independently, no crosses between cells.
+
+- Create a cinematic ultra-detailed 16:9 3D environment background for AgroConnect, a high-end Nigerian agricultural marketplace website, no words. View across lush cultivated vegetable furrows in southwestern Nigeria with a winding red-earth path, tall plantain leaves in the near foreground along the right and left edges, low green hills, soft golden morning rays from high right, rich forest greens and dark emerald in lower half. A little distant farm shelter, hazy layered landscape; realistic PBR 3D render, sophisticated editorial art direction, believable tropical vegetation and soil detail, no UI, no logos, no borders, no people. Keep center midground composition open and softly lit for a website overlay, wide immersive wallpaper.
 
 </details>
 

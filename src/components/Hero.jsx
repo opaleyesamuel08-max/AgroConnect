@@ -15,7 +15,7 @@ export default function Hero({ user }) {
         </div>
       </div>
       <figure className="release-hero-picture">
-        <img src="/market/market-hero.jpg" srcSet="/market/market-hero-small.jpg 720w, /market/market-hero.jpg 1440w" sizes="(max-width: 760px) 92vw, 50vw" alt="Illustration of a Nigerian produce seller and shopper beside crates of tomatoes" width="1440" height="960" fetchPriority="high" />
+        <img src="/market/farm-landscape.jpg" srcSet="/market/farm-landscape-small.jpg 768w, /market/farm-landscape.jpg 1672w" sizes="(max-width: 760px) 92vw, 50vw" alt="3D illustration of green crop rows and a red-earth path on a Nigerian farm" width="1672" height="941" fetchPriority="high" />
       </figure>
     </section>
   )
