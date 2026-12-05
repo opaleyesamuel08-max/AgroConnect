@@ -1,3 +1,4 @@
+import { productPhoto, formatNaira } from '../data/productPresentation.js'
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -88,7 +89,7 @@ function ProductDetailsContent({
         <div className="details-image">
 
           <img
-            src={product.image}
+            src={productPhoto(product)}
             alt={product.name}
           />
 
@@ -107,7 +108,7 @@ function ProductDetailsContent({
           <h1>{product.name}</h1>
 
           <h2 className="details-price">
-            ₦{product.price.toLocaleString()}
+            {formatNaira(product.price)}
           </h2>
 
           <p className="details-description">
@@ -181,7 +182,7 @@ function ProductDetailsContent({
             <span>Total Price</span>
 
             <strong>
-              ₦{totalPrice.toLocaleString()}
+              {formatNaira(totalPrice)}
             </strong>
           </div>
 

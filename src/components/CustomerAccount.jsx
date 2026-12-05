@@ -1,3 +1,4 @@
+import { formatNaira } from '../data/productPresentation.js'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import RecentlyViewed from './RecentlyViewed.jsx'
@@ -31,7 +32,7 @@ export default function CustomerAccount({ user, saveProfile, logout, orders, sav
         <div><dt>Email</dt><dd>{user.email}</dd></div>
         <div><dt>Account type</dt><dd>{user.role}</dd></div>
         <div><dt>Total orders</dt><dd>{orders.length}</dd></div>
-        <div><dt>Non-cancelled demo order value</dt><dd>₦{total.toLocaleString()}</dd></div>
+        <div><dt>Non-cancelled demo order value</dt><dd>{formatNaira(total)}</dd></div>
         <div><dt>Saved products</dt><dd>{savedCount}</dd></div>
         <div><dt>Cart items</dt><dd>{cartCount}</dd></div>
       </dl>

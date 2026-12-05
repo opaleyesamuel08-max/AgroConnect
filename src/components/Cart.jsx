@@ -1,3 +1,4 @@
+import { productPhoto, formatNaira } from '../data/productPresentation.js'
 
 import { Link } from 'react-router'
 import { useNotification } from './notificationContext.js'
@@ -116,8 +117,8 @@ function Cart({ cart, setCart, getStock }) {
                 >
 
                   <img
-                    src={product.image}
-                    alt={product.name}
+                    src={productPhoto(product)}
+                    alt={product.name} loading="lazy"
                   />
 
                   <div className="cart-product-info">
@@ -130,7 +131,7 @@ function Cart({ cart, setCart, getStock }) {
                     </Link>
 
                     <p className="cart-price">
-                      ₦{product.price.toLocaleString()}
+                      {formatNaira(product.price)}
                     </p>
 
                     <div className="quantity-controls">
@@ -167,10 +168,7 @@ function Cart({ cart, setCart, getStock }) {
                   <div className="cart-item-actions">
 
                     <strong>
-                      ₦{(
-                        product.price *
-                        (product.quantity || 1)
-                      ).toLocaleString()}
+                      {formatNaira(product.price * (product.quantity || 1))}
                     </strong>
 
                     <button
@@ -206,7 +204,7 @@ function Cart({ cart, setCart, getStock }) {
                 <span>Subtotal</span>
 
                 <strong>
-                  ₦{totalAmount.toLocaleString()}
+                  {formatNaira(totalAmount)}
                 </strong>
 
               </div>
@@ -216,7 +214,7 @@ function Cart({ cart, setCart, getStock }) {
                 <span>Total Amount</span>
 
                 <strong>
-                  ₦{totalAmount.toLocaleString()}
+                  {formatNaira(totalAmount)}
                 </strong>
 
               </div>

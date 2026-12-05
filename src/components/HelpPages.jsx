@@ -1,14 +1,14 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 
 const questions = [
   ['How do I create an account?', 'Choose Sign Up and enter a demo name and email. Your account is saved in this browser and sign-in uses the registered email.'],
   ['How do I find and buy produce?', 'Open Marketplace and search by product or seller. Use category and price controls to narrow the list, then open a product to choose a quantity.'],
   ['What is the difference between the cart and wishlist?', 'The cart holds products and quantities for checkout. Use the heart button to save a product for later in your wishlist.'],
   ['How do I place an order?', 'Add products to your cart, sign in and fill in fictional delivery details at checkout. A successful demo order receives a reference.'],
-  ['Where can I track delivery?', 'Open My Orders to see the simulated delivery stages. Farmers can advance those stages from Order Management.'],
+  ['How does delivery tracking work?', 'Open My Orders to see the simulated delivery stages. Farmers can advance those stages from Order Management.'],
   ['Can I cancel an order?', 'In the demo, a farmer can cancel a confirmed or processing order from the dashboard. The customer can see the updated status in My Orders.'],
-  ['How do I register as a farmer?', 'Choose Farmer when creating a demo account. Sign in to access the Farmer Dashboard.'],
+  ['How do I register as a farmer?', 'Choose Farmer when creating a demo account. Sign in to access the Farmer Dashboard. This browser holds one demo account, so use a separate browser profile to try a second role while keeping the current account.'],
   ['How do farmers manage products?', 'Use the Farmer Dashboard to add a listing, edit details or delete a listing. Previously placed orders retain their item details.'],
   ['How do I update inventory?', 'Open Stock Management in the Farmer Dashboard, enter the available quantity for a product and choose Update Stock.'],
   ['How do I leave a review?', 'Sign in, open the product page, choose a star rating and write a comment. Revisiting the product lets you edit your review.'],
@@ -18,6 +18,15 @@ const questions = [
 
 export function FAQ() {
   const [search, setSearch] = useState('')
+  const { hash } = useLocation()
+
+  useEffect(() => {
+    if (hash !== '#farmer-registration') return
+    const answer = document.getElementById('farmer-registration')
+    if (!answer) return
+    answer.open = true
+    answer.querySelector('summary')?.focus()
+  }, [hash])
   const matches = questions.filter((entry) => entry.join(' ').toLowerCase().includes(search.trim().toLowerCase()))
 
   return (
@@ -27,7 +36,7 @@ export function FAQ() {
         <input type="search" aria-label="Search frequently asked questions" placeholder="Search questions" value={search} onChange={(event) => setSearch(event.target.value)} />
       </div>
       {matches.map(([question, answer]) => (
-        <details key={question} className="faq-item">
+        <details key={question} className="faq-item" id={question === 'How do I register as a farmer?' ? 'farmer-registration' : undefined}>
           <summary>{question}</summary>
           <p>{answer}</p>
         </details>

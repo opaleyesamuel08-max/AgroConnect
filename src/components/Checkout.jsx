@@ -1,3 +1,4 @@
+import { productPhoto, formatNaira } from '../data/productPresentation.js'
 
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -226,8 +227,8 @@ function Checkout({ cart, user, placeOrder, getStock }) {
             >
 
               <img
-                src={product.image}
-                alt={product.name}
+                src={productPhoto(product)}
+                alt={product.name} loading="lazy"
               />
 
               <div>
@@ -236,9 +237,7 @@ function Checkout({ cart, user, placeOrder, getStock }) {
               </div>
 
               <strong>
-                ₦{(
-                  product.price * (product.quantity || 1)
-                ).toLocaleString()}
+                {formatNaira(product.price * (product.quantity || 1))}
               </strong>
 
             </div>
@@ -247,7 +246,7 @@ function Checkout({ cart, user, placeOrder, getStock }) {
 
           <div className="checkout-total-row">
             <span>Subtotal</span>
-            <strong>₦{totalAmount.toLocaleString()}</strong>
+            <strong>{formatNaira(totalAmount)}</strong>
           </div>
 
           <div className="checkout-total-row">
@@ -257,7 +256,7 @@ function Checkout({ cart, user, placeOrder, getStock }) {
 
           <div className="checkout-final-total">
             <span>Total Amount</span>
-            <strong>₦{totalAmount.toLocaleString()}</strong>
+            <strong>{formatNaira(totalAmount)}</strong>
           </div>
 
           <button

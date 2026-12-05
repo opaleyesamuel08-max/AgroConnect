@@ -1,15 +1,15 @@
 
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
 function AccountForm({ mode, account, setAccount }) {
 
-  const navigate = useNavigate()
   const isSignup = mode === 'signup'
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [role, setRole] = useState('customer')
+  const [params] = useSearchParams()
+  const [role, setRole] = useState(() => params.get('role') === 'farmer' ? 'farmer' : 'customer')
   const [error, setError] = useState('')
 
   function handleSubmit(e) {
@@ -35,12 +35,6 @@ function AccountForm({ mode, account, setAccount }) {
 
       setAccount(newAccount)
 
-      navigate(
-        role === 'farmer'
-          ? '/dashboard'
-          : '/account',
-        { replace: true }
-      )
 
     } else {
 
@@ -56,12 +50,6 @@ function AccountForm({ mode, account, setAccount }) {
         signedIn: true
       })
 
-      navigate(
-        account.role === 'farmer'
-          ? '/dashboard'
-          : '/account',
-        { replace: true }
-      )
     }
   }
 

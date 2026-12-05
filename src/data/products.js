@@ -79,5 +79,10 @@ export const initialProducts = [
       seller: 'Abdullahi Agro',
       description: 'Clean and nutritious beans from local farmers.',
       image: 'https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=600&q=80'
-    }
+    },
+    { id: 10, name: 'Green Plantains', category: 'Fruits', price: 3200, seller: 'AgroConnect Demo Farm', description: 'Firm green plantains for frying, boiling or roasting.', image: '/market/plantain.jpg' },
+    { id: 11, name: 'White Yam', category: 'Vegetables', price: 4600, seller: 'AgroConnect Demo Farm', description: 'Whole yam tubers for boiling, pounding or roasting.', image: '/market/yam.jpg' },
+    { id: 12, name: 'Fresh Cassava', category: 'Vegetables', price: 2100, seller: 'AgroConnect Demo Farm', description: 'Fresh cassava roots intended for proper processing before consumption.', image: '/market/cassava.jpg' },
+    { id: 13, name: 'Fresh Okra', category: 'Vegetables', price: 1600, seller: 'AgroConnect Demo Farm', description: 'Tender green okra pods for soups and stews.', image: '/market/okra.jpg' },
+    { id: 14, name: 'Ugu Leaves', category: 'Vegetables', price: 1400, seller: 'AgroConnect Demo Farm', description: 'Fresh fluted pumpkin leaves for Nigerian soups and vegetable dishes.', image: '/market/ugu.jpg' }
   ]

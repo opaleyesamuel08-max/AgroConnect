@@ -4,13 +4,16 @@ import { NotificationContext } from './notificationContext.js'
 let nextId = 0
 
 function Notice({ notice, dismiss }) {
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
   useEffect(() => {
+    if (hovered || focused) return
     const timer = setTimeout(() => dismiss(notice.id), 6000)
     return () => clearTimeout(timer)
-  }, [notice.id, dismiss])
+  }, [notice.id, dismiss, hovered, focused])
 
   return (
-    <div className="notice">
+    <div className="notice" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
       <span>{notice.message}</span>
       <button type="button" aria-label="Dismiss notification" onClick={() => dismiss(notice.id)}>×</button>
     </div>

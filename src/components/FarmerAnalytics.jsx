@@ -1,3 +1,4 @@
+import { formatNaira } from '../data/productPresentation.js'
 
 function FarmerAnalytics({ orders = [] }) {
 
@@ -49,7 +50,7 @@ function FarmerAnalytics({ orders = [] }) {
     bestSellers[0]?.quantity || 1
 
   return (
-    <section className="farmer-analytics">
+    <section id="farmer-sales" className="farmer-analytics">
 
       <div className="analytics-heading">
 
@@ -74,8 +75,8 @@ function FarmerAnalytics({ orders = [] }) {
 
         <div className="analytics-stat">
           <span>💰</span>
-          <p>Total Order Value</p>
-          <h2>₦{totalRevenue.toLocaleString()}</h2>
+          <p>Demo Order Value</p>
+          <h2>{formatNaira(totalRevenue)}</h2>
         </div>
 
         <div className="analytics-stat">

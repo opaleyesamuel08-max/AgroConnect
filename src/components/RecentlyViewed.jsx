@@ -1,3 +1,4 @@
+import { productPhoto } from '../data/productPresentation.js'
 import { Link } from 'react-router'
 
 export default function RecentlyViewed({ products, clearHistory }) {
@@ -13,7 +14,7 @@ export default function RecentlyViewed({ products, clearHistory }) {
             {products.map((product) => (
               <li key={product.id}>
                 <Link to={`/product/${product.id}`}>
-                  <img src={product.image} alt="" loading="lazy" />
+                  <img src={productPhoto(product)} alt="" loading="lazy" />
                   {product.name}
                 </Link>
               </li>

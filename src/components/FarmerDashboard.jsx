@@ -1,3 +1,4 @@
+import { productPhoto, formatNaira } from '../data/productPresentation.js'
 
 import { useState } from 'react'
 import { useNotification } from './notificationContext.js'
@@ -127,7 +128,7 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
           <h1>Farmer Dashboard</h1>
 
           <p>
-            Manage your produce and grow your business.
+            Manage your demo listings, orders and stock.
           </p>
         </div>
 
@@ -138,6 +139,12 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
           + Add New Product
         </button>
       </div>
+
+      <nav className="dashboard-links" aria-label="Farmer tools">
+        <a href="#farmer-inventory">Stock management</a>
+        <a href="#farmer-sales">Sales overview</a>
+        <a href="#farmer-orders">Order management</a>
+      </nav>
 
       <div className="dashboard-stats">
         <div className="stat-card">
@@ -155,13 +162,13 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
         <div className="stat-card">
           <span className="stat-icon">💰</span>
           <p>Catalogue Value</p>
-          <h2>₦{catalogueValue.toLocaleString()}</h2>
+          <h2>{formatNaira(catalogueValue)}</h2>
         </div>
 
         <div className="stat-card">
           <span className="stat-icon">🛒</span>
           <p>Total Orders</p>
-          <h2>0</h2>
+          <h2>{orders.length}</h2>
           <small>Demo statistic</small>
         </div>
       </div>
@@ -295,7 +302,7 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
           <span>{products.length} products</span>
         </div>
 
-        <div className="inventory-table-wrapper">
+        <div className="inventory-table-wrapper" tabIndex={0} role="region" aria-label="Product inventory table">
           <table className="inventory-table">
             <thead>
               <tr>
@@ -313,8 +320,8 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
                   <td>
                     <div className="inventory-product">
                       <img
-                        src={product.image}
-                        alt={product.name}
+                        src={productPhoto(product)}
+                        alt={product.name} loading="lazy"
                       />
 
                       <strong>{product.name}</strong>
@@ -330,7 +337,7 @@ function FarmerDashboard({ products, setProducts, orders, updateOrderStatus }) {
                   <td>{product.seller}</td>
 
                   <td>
-                    ₦{product.price.toLocaleString()}
+                    {formatNaira(product.price)}
                   </td>
 
                   <td>

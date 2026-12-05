@@ -11,7 +11,7 @@ export default class ErrorBoundary extends Component {
     if (!this.state.failed) return this.props.children
 
     return (
-      <main className="content-page">
+      <main className="content-page release-error">
         <h1>Something went wrong</h1>
         <p>Reload the page to try again, or return to the homepage.</p>
         <div className="account-quick-actions">

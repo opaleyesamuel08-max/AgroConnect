@@ -20,6 +20,10 @@ import StockManager from './components/StockManager.jsx'
 import { initialProducts } from './data/products.js'
 import './App.css'
 import './responsive.css'
+import './Release.css'
+import Footer from './components/Footer.jsx'
+import HomeStory, { HomeBenefits } from './components/HomeStory.jsx'
+import PageTitle from './components/PageTitle.jsx'
 import './components/CustomerFeatures.css'
 import CustomerAccount from './components/CustomerAccount.jsx'
 import RecentlyViewed from './components/RecentlyViewed.jsx'
@@ -66,6 +70,7 @@ function App() {
   )
 
   const user = account?.signedIn ? account : null
+  const accountHome = user?.role === 'farmer' ? '/dashboard' : '/account'
   const userOrders = user ? orders.filter((order) => order.userId === user.id) : []
   const recentProducts = recentIds
     .map((id) => products.find((product) => String(product.id) === id))
@@ -387,6 +392,8 @@ function updateOrderStatus(orderId, newStatus) {
         logout={logout}
       />
 
+      <PageTitle products={products} />
+      <div id="main-content" className="route-content" tabIndex={-1}>
       <Routes>
 
         {/* HOME PAGE */}
@@ -395,21 +402,24 @@ function updateOrderStatus(orderId, newStatus) {
           path="/"
           element={
             <>
-              <Hero />
+              <Hero user={user} />
+              <HomeBenefits />
               <Categories />
               {recentProducts.length > 0 && (
-                <div className="products">
+                <div className="release-shell home-section">
                   <RecentlyViewed products={recentProducts} clearHistory={clearHistory} />
                 </div>
               )}
 
              <Products
+                featured
                 products={products}
                 addToCart={addToCart}
                 getStock={getStock}
                 wishlist={wishlist}
                 toggleWishlist={toggleWishlist}
               />
+              <HomeStory user={user} />
             </>
           }
         />
@@ -548,7 +558,7 @@ function updateOrderStatus(orderId, newStatus) {
           path="/signup"
           element={
             user ? (
-              <Navigate to="/account" replace />
+              <Navigate to={accountHome} replace />
             ) : (
               <AccountForm
                 key="signup"
@@ -566,7 +576,7 @@ function updateOrderStatus(orderId, newStatus) {
           path="/login"
           element={
             user ? (
-              <Navigate to="/account" replace />
+              <Navigate to={accountHome} replace />
             ) : (
               <AccountForm
                 key="login"
@@ -607,7 +617,7 @@ function updateOrderStatus(orderId, newStatus) {
         <Route
           path="*"
           element={
-            <section className="content-page">
+            <section className="content-page release-error">
               <h1>404 - Page Not Found</h1>
               <p>This page may have moved. Browse the marketplace or head back to the homepage.</p>
 
@@ -620,12 +630,8 @@ function updateOrderStatus(orderId, newStatus) {
         />
 
       </Routes>
-      <footer>
-        <nav className="site-help" aria-label="Help">
-          <Link to="/faq">FAQ</Link>
-          <Link to="/contact">Contact Us</Link>
-        </nav>
-      </footer>
+      </div>
+      <Footer user={user} />
     </>
   )
 }

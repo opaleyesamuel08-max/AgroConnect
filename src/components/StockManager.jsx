@@ -1,3 +1,4 @@
+import { productPhoto } from '../data/productPresentation.js'
 
 function StockManager({
   products,
@@ -16,7 +17,7 @@ function StockManager({
   ).length
 
   return (
-    <section className="stock-manager">
+    <section id="farmer-inventory" className="stock-manager">
 
       <div className="stock-heading">
         <h2>Stock Management</h2>
@@ -60,8 +61,8 @@ function StockManager({
               <div className="stock-product">
 
                 <img
-                  src={product.image}
-                  alt={product.name}
+                  src={productPhoto(product)}
+                  alt={product.name} loading="lazy"
                 />
 
                 <div>

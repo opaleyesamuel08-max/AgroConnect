@@ -1,6 +1,9 @@
+import { productPhoto, formatNaira } from '../data/productPresentation.js'
 
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+
+const featuredIds = [1, 7, 10, 13]
 
 function Products({
   products,
@@ -8,13 +11,14 @@ function Products({
   getStock,
   wishlist,
   toggleWishlist,
-  isWishlist = false
+  isWishlist = false,
+  featured = false
 }) {
 
   const [params, setParams] = useSearchParams()
-  const searchTerm = params.get('q') ?? ''
-  const selectedCategory = params.get('category') ?? 'all'
-  const sortOption = params.get('sort') ?? 'default'
+  const searchTerm = featured ? '' : params.get('q') ?? ''
+  const selectedCategory = featured ? 'all' : params.get('category') ?? 'all'
+  const sortOption = featured ? 'default' : params.get('sort') ?? 'default'
   const hasFilters = Boolean(searchTerm || selectedCategory !== 'all' || sortOption !== 'default')
   const [message, setMessage] = useState('')
 
@@ -50,6 +54,14 @@ function Products({
     return 0
   })
 
+  const visibleProducts = featured
+    ? [
+        ...featuredIds.map((id) => products.find((product) => product.id === id)).filter(Boolean),
+        ...products.filter((product) => !featuredIds.includes(product.id))
+      ].slice(0, 4)
+    : sortedProducts
+  const Heading = featured ? 'h2' : 'h1'
+
   function updateFilter(key, value, defaultValue, replace = false) {
     const next = new URLSearchParams(params)
     if (value === defaultValue) next.delete(key)
@@ -68,22 +80,25 @@ function Products({
   }
 
   return (
-    <section className="products">
+    <section className={featured ? "products release-shell home-section" : "products release-shell"}>
 
-      <div className="products-heading">
+      <div className={featured ? "release-section-heading" : "products-heading"}>
+        <div>
 
-        <h2>
-          {isWishlist
+        <Heading>
+          {featured ? 'Featured produce' : isWishlist
             ? 'My Wishlist'
             : 'Explore Our Marketplace'}
-        </h2>
+        </Heading>
 
         <p>
-          {isWishlist
+          {featured ? 'Browse a selection from the demo marketplace.' : isWishlist
             ? 'Your favourite agricultural products in one place.'
             : 'Discover fresh produce directly from trusted farmers.'}
         </p>
 
+        </div>
+        {featured && <Link to="/marketplace">View marketplace</Link>}
       </div>
 
       {message && (
@@ -99,7 +114,7 @@ function Products({
         </div>
       )}
 
-      {products.length > 0 && (
+      {!featured && products.length > 0 && (
         <div className="marketplace-controls">
 
           <input
@@ -142,15 +157,15 @@ function Products({
 
       {hasFilters && <button type="button" onClick={clearFilters}>Clear Filters</button>}
 
-      <div className="marketplace-results">
+      {!featured && <div className="marketplace-results">
         <p>
           Showing {sortedProducts.length} of {products.length} products
         </p>
-      </div>
+      </div>}
 
       <div className="product-list">
 
-        {sortedProducts.map((product) => {
+        {visibleProducts.map((product) => {
 
           const isSaved = wishlist.includes(
             String(product.id)
@@ -169,7 +184,7 @@ function Products({
                   className="product-image-link"
                 >
                   <img
-                    src={product.image}
+                    src={productPhoto(product)}
                     alt={product.name}
                     loading="lazy"
                   />
@@ -217,7 +232,7 @@ function Products({
                 </p>
 
                 <strong className="product-price">
-                  ₦{product.price.toLocaleString()}
+                  {formatNaira(product.price)}
                 </strong>
 
                 <p className={`stock-label ${
@@ -277,7 +292,7 @@ function Products({
             <p>
               {isWishlist && products.length === 0
                 ? 'Save products you love by tapping the heart icon.'
-                : 'Try another search or change your filters.'}
+                : featured ? 'Explore the marketplace for available listings.' : 'Try another search or change your filters.'}
             </p>
 
             {isWishlist && products.length === 0 ? (

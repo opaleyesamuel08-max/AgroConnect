@@ -1,3 +1,4 @@
+import { productPhoto, formatNaira } from '../data/productPresentation.js'
 
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
@@ -135,8 +136,8 @@ function Orders({ orders }) {
                   >
 
                     <img
-                      src={product.image}
-                      alt={product.name}
+                      src={productPhoto(product)}
+                      alt={product.name} loading="lazy"
                     />
 
                     <div>
@@ -148,9 +149,7 @@ function Orders({ orders }) {
                     </div>
 
                     <strong>
-                      ₦{(
-                        product.price * product.quantity
-                      ).toLocaleString()}
+                      {formatNaira(product.price * product.quantity)}
                     </strong>
 
                   </div>
@@ -169,7 +168,7 @@ function Orders({ orders }) {
                 <div>
                   <small>Order Total</small>
                   <h3>
-                    ₦{order.total.toLocaleString()}
+                    {formatNaira(order.total)}
                   </h3>
                 </div>
 

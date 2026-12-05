@@ -1,3 +1,4 @@
+import { productPhoto, formatNaira } from '../data/productPresentation.js'
 
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -309,7 +310,7 @@ function ProductExtras({ product, products, user }) {
                 <Link to={`/product/${item.id}`}>
 
                   <img
-                    src={item.image}
+                    src={productPhoto(item)}
                     alt={item.name}
                     loading="lazy"
                   />
@@ -323,7 +324,7 @@ function ProductExtras({ product, products, user }) {
                   <h3>{item.name}</h3>
 
                   <strong>
-                    ₦{item.price.toLocaleString()}
+                    {formatNaira(item.price)}
                   </strong>
 
                   <Link

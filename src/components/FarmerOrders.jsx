@@ -1,3 +1,4 @@
+import { productPhoto, formatNaira } from '../data/productPresentation.js'
 
 import { useState } from 'react'
 
@@ -33,7 +34,7 @@ function FarmerOrders({ orders = [], updateOrderStatus }) {
   )
 
   return (
-    <section className="farmer-orders">
+    <section id="farmer-orders" className="farmer-orders">
 
       <div className="farmer-orders-heading">
 
@@ -120,8 +121,8 @@ function FarmerOrders({ orders = [], updateOrderStatus }) {
                   >
 
                     <img
-                      src={product.image}
-                      alt={product.name}
+                      src={productPhoto(product)}
+                      alt={product.name} loading="lazy"
                     />
 
                     <div>
@@ -143,7 +144,7 @@ function FarmerOrders({ orders = [], updateOrderStatus }) {
                 <span>Order Total</span>
 
                 <strong>
-                  ₦{order.total.toLocaleString()}
+                  {formatNaira(order.total)}
                 </strong>
 
               </div>
